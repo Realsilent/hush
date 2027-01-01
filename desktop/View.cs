@@ -206,7 +206,7 @@ partial class App
         {
             if (Api.Id.Length != 32)
             {
-                status.Text = "Spotify registration is pending for this build. Local music is available.";
+                status.Text = "Download the Windows preview from github.com/Realsilent/hush/releases to sign in.";
                 return;
             }
 

@@ -10,18 +10,13 @@ A compact Windows music player by [silent](https://github.com/Realsilent). Play 
 
 ## Install
 
-[Download the Windows preview](https://github.com/Realsilent/hush/releases/tag/v0.3.1.2) or [build from source](#build-from-source). Local playback works immediately. Spotify requires Premium and your own Spotify developer registration.
+[Download the Windows preview](https://github.com/Realsilent/hush/releases/tag/v0.3.1.3) or [build from source](#build-from-source).
 
-### Spotify setup
+### Spotify sign-in
 
-Create an app in the [Spotify developer dashboard](https://developer.spotify.com/dashboard) with Web API and Web Playback SDK access. Register the exact redirect URI `http://127.0.0.1:43821/callback`. Launch the portable player from PowerShell in the extracted folder with your public client ID.
+Open hush, choose **Log in with Spotify**, and approve access in your browser. Return to hush and close the browser tab. No developer account or client ID is needed.
 
-```powershell
-$env:HUSH_SPOTIFY_CLIENT_ID = 'your-public-client-id'
-./hush.exe
-```
-
-Choose **Log in with Spotify**. The app remembers the registration with the saved session in Windows Credential Manager. Never use a client secret here.
+**Spotify playback is invite-only in this preview.** Use the Spotify Premium account invited by silent. [Spotify limits Personal apps](https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers) to the owner and five invited listeners. If Spotify denies access, check which account is signed in. Keep account emails out of public issues. Local playback is available to everyone.
 
 ### Windows packages
 
@@ -92,7 +87,7 @@ Extract [Microsoft.Web.WebView2 1.0.4402.50](https://www.nuget.org/packages/Micr
 ```powershell
 ./build.ps1
 ./tests/Check-Desktop.ps1
-./packaging/Build-Installer.ps1 -Version 0.3.1.2
+./packaging/Build-Installer.ps1 -Version 0.3.1.3
 ```
 
 For the benchmark build use `./build.ps1 -Small` and run `./tests/Benchmark.ps1`. For a developer Spotify build, use your own registered public client ID in the ignored `spotify.public` file before building. Register `http://127.0.0.1:43821/callback` as the redirect. Never embed a client secret. Local playback works without registration.

@@ -25,6 +25,14 @@ sealed class OfflineHandler : HttpMessageHandler
 
     public static async Task<bool> Verify()
     {
+        var account = new OfflineHandler { Success = true };
+        var login = new Connect(account);
+        await login.CheckAccount("test");
+        account.Denied = true;
+        try { await login.CheckAccount("test"); return false; }
+        catch (Exception e) { if (!e.Message.Contains("invitation")) return false; }
+        if (account.Count != 2) return false;
+
         var stale=new OfflineHandler{Hold=new TaskCompletionSource<HttpResponseMessage>()};
         var oldClient=new Connect(stale);
         var pending=oldClient.Api("me/tracks");

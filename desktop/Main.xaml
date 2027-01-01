@@ -106,7 +106,7 @@
 <TextBlock Name="Status" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12" Margin="8,4,8,12"/>
 <ScrollViewer VerticalScrollBarVisibility="Auto" DockPanel.Dock="Top" Visibility="{Binding Visibility,ElementName=Login}"><StackPanel Name="Login" Margin="8,60,0,0" DockPanel.Dock="Top" HorizontalAlignment="Center" MaxWidth="440" Visibility="Collapsed">
 <TextBlock Text="Connect Spotify" FontSize="24" FontWeight="SemiBold"/>
-<TextBlock Text="Continue in your browser to connect a playback device." Margin="0,8,0,16" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+<TextBlock Text="Use your invited Spotify Premium account. Sign in through your browser, then return to hush." Margin="0,8,0,16" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
 
 <Button Name="SignIn" Content="Log in with Spotify" Padding="20,12" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" Background="{DynamicResource Raised}" HorizontalAlignment="Left" Margin="0,16,0,8"/>
 <Button Name="LocalAccess" Content="Local music" HorizontalAlignment="Left"/><Button Name="CancelLogin" Content="Cancel sign-in" HorizontalAlignment="Left" Visibility="Collapsed"/>

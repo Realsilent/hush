@@ -1,4 +1,7 @@
-﻿param([switch]$ShellOnly,[switch]$Small)
+﻿param([switch]$ShellOnly,[switch]$Small,[switch]$RequireSpotify)
+if($RequireSpotify -and !(Test-Path spotify.public -PathType Leaf)){
+ throw 'Spotify release builds require the public app identifier in spotify.public.'
+}
 $ErrorActionPreference='Stop'
 if(Test-Path .tools/cargo/bin/cargo.exe){
  $env:CARGO_HOME="$PWD\.tools\cargo"

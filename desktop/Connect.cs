@@ -163,7 +163,7 @@ class Connect
     async Task Authorize(Action<string> launch, Func<Dictionary<string,string>,Task> exchange, bool offline=false)
     {
         if (!System.Text.RegularExpressions.Regex.IsMatch(Id ?? "", "^[a-zA-Z0-9]{32}$"))
-            throw new Exception("Enter your Spotify app’s 32-character client ID.");
+            throw new Exception("Spotify sign-in is unavailable in this build. Download the Windows preview.");
         string verifier = RandomKey(), state = RandomKey(), challenge;
         using (var h = SHA256.Create())
             challenge = B64(h.ComputeHash(Encoding.ASCII.GetBytes(verifier)));
@@ -253,6 +253,22 @@ class Connect
         return valid;
     }
 
+    // Spotify may grant consent but deny Web API access for this account.
+    internal async Task CheckAccount(string bearer)
+    {
+        using (var request = new HttpRequestMessage(HttpMethod.Get, "https://api.spotify.com/v1/me"))
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+            using (var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead))
+            {
+                if (response.StatusCode == HttpStatusCode.Forbidden)
+                    throw new Exception("Spotify denied access. Check your hush invitation and try the invited account.");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception("Spotify could not verify your account (" + (int)response.StatusCode + "). Try again later.");
+            }
+        }
+    }
+
     async Task Token(Dictionary<string, string> form)
     {
         int expected=session;
@@ -260,9 +276,14 @@ class Connect
         using (var r = await http.PostAsync("https://accounts.spotify.com/api/token", new FormUrlEncodedContent(form)))
         {
             if (!r.IsSuccessStatusCode)
-                throw new Exception("Spotify authorization failed (" + (int)r.StatusCode + "). Check registration and sign in again.");
+                throw new Exception("Spotify authorization failed (" + (int)r.StatusCode + "). Try signing in again.");
             var d = json.Deserialize<Json>(await r.Content.ReadAsStringAsync());
             RequireSession(expected);
+            if (form["grant_type"] == "authorization_code")
+            {
+                await CheckAccount((string)d["access_token"]);
+                RequireSession(expected);
+            }
             if (d.ContainsKey("refresh_token"))
                 Vault.Save(Id + "|" + d["refresh_token"]);
             if(d.ContainsKey("scope")||form["grant_type"]=="authorization_code"){

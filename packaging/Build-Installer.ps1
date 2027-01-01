@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidatePattern('^\d{1,5}(\.\d{1,5}){3}$')][string]$Version='0.3.1.2',
+    [ValidatePattern('^\d{1,5}(\.\d{1,5}){3}$')][string]$Version='0.3.1.3',
     [string]$Feed='',
     [string]$Thumbprint=''
 )
@@ -49,7 +49,7 @@ try {
     Move-Item -LiteralPath $app -Destination $channel.FullName
     Move-Item -LiteralPath "$root/hush-setup-$Version.zip" -Destination 'release'
     if(Test-Path $destination){
-        [IO.File]::Replace((Resolve-Path "$root/hush.application").Path,$destination,"$root/previous.application")
+        [IO.File]::Replace((Resolve-Path "$root/hush.application").Path,$destination,(Join-Path (Resolve-Path $root).Path "previous.application"))
     }else{Move-Item -LiteralPath "$root/hush.application" -Destination $destination}
     Write-Output "Verified hush $Version. Extract the setup ZIP and open hush.application."
 } finally {Pop-Location}
