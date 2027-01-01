@@ -1,0 +1,17 @@
+.tools/
+target/
+dist/
+*.zip
+release/
+before/
+after/
+before.png
+after.png
+hush-bin/
+spotify.public
+review/
+hush-next/
+updated/
+hush-current/
+hush-current/
+hush-desktop/

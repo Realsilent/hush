@@ -1,0 +1,36 @@
+{
+  "os": "10.0.26300.0",
+  "cpu": "AMD Ryzen 9 5900HX with Radeon Graphics",
+  "logicalProcessors": 16,
+  "binariesBytes": 322560.0,
+  "firstRenderMs": [
+    411.4069,
+    446.5069,
+    458.0295,
+    442.0846,
+    435.8434,
+    485.7059,
+    446.223
+  ],
+  "medianRenderMs": 446.223,
+  "scroll200Ms": {
+    "1120": [
+      79,
+      68,
+      66
+    ],
+    "720": [
+      65,
+      64,
+      64
+    ]
+  },
+  "playback": [
+    "Idle layout passes=1",
+    "Idle WorkingSetMiB=80.25 PrivateMiB=67.91 CPU_one_core=0.624%",
+    "Duration property 0:30",
+    "WAV layout passes=10",
+    "WAV WorkingSetMiB=111.32 PrivateMiB=77.92 CPU_one_core=1.249%",
+    "End position 12.99 s"
+  ]
+}

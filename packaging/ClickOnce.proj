@@ -1,0 +1,26 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Package" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Dir>..\target\$(Stage)\$(Version)</Dir>
+    <Manifest>$(Dir)\hush.exe.manifest</Manifest>
+    <Deployment>..\target\$(Stage)\hush.application</Deployment>
+  </PropertyGroup>
+  <ItemGroup>
+    <Program Include="$(Dir)\hush.exe"><TargetPath>hush.exe</TargetPath></Program>
+    <Payload Include="$(Dir)\silent_engine.dll"><TargetPath>silent_engine.dll</TargetPath></Payload>
+    <Payload Include="$(Dir)\hush.ico"><TargetPath>hush.ico</TargetPath></Payload>
+    <Payload Include="$(Dir)\WebView2Loader.dll"><TargetPath>WebView2Loader.dll</TargetPath></Payload>
+    <Managed Include="$(Dir)\Microsoft.Web.WebView2.Core.dll"><TargetPath>Microsoft.Web.WebView2.Core.dll</TargetPath><DependencyType>Install</DependencyType><AssemblyType>Managed</AssemblyType></Managed>
+    <Payload Include="$(Dir)\WebView2-LICENSE.txt"><TargetPath>WebView2-LICENSE.txt</TargetPath></Payload>
+    <Payload Include="$(Dir)\WebView2-NOTICE.txt"><TargetPath>WebView2-NOTICE.txt</TargetPath></Payload>
+    <Entry Include="$(Manifest)"><TargetPath>$(Version)\hush.exe.manifest</TargetPath></Entry>
+  </ItemGroup>
+  <Target Name="Package">
+    <Error Condition="'$(Stage)'==''" Text="Use Build-Installer.ps1 to stage this package."/>
+    <MakeDir Directories="$(Dir)"/>
+    <Copy SourceFiles="..\hush-desktop\hush.exe;..\hush-desktop\silent_engine.dll;..\hush-desktop\WebView2Loader.dll;..\hush-desktop\Microsoft.Web.WebView2.Core.dll;..\hush-desktop\WebView2-LICENSE.txt;..\hush-desktop\WebView2-NOTICE.txt;..\hush.ico" DestinationFolder="$(Dir)"/>
+    <GenerateApplicationManifest AssemblyName="hush.exe" AssemblyVersion="$(Version)" ManifestType="ClickOnce" Platform="x64" TargetFrameworkVersion="v4.8" EntryPoint="@(Program)" Dependencies="@(Managed)" Files="@(Payload)" IconFile="hush.ico" OutputManifest="$(Manifest)" />
+    <SignFile Condition="'$(Thumbprint)'!=''" CertificateThumbprint="$(Thumbprint)" SigningTarget="$(Manifest)"/>
+    <GenerateDeploymentManifest AssemblyName="hush.application" AssemblyVersion="$(Version)" Platform="x64" TargetFrameworkVersion="v4.8" Product="hush" Publisher="hush" EntryPoint="@(Entry)" Install="true" UpdateEnabled="true" UpdateMode="Background" UpdateInterval="1" UpdateUnit="Days" DeploymentUrl="$(Feed)" OutputManifest="$(Deployment)"/>
+    <SignFile Condition="'$(Thumbprint)'!=''" CertificateThumbprint="$(Thumbprint)" SigningTarget="$(Deployment)"/>
+  </Target>
+</Project>

@@ -1,0 +1,49 @@
+﻿<!doctype html>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' https://sdk.scdn.co;frame-src https://*.scdn.co https://*.spotify.com;connect-src https: wss:;media-src blob: https:;worker-src blob:;style-src 'unsafe-inline'">
+<title>hush</title>
+<script>
+'use strict';
+const host = window.chrome.webview;
+const send = value => host.postMessage(value);
+let player;
+const requests = [];
+host.addEventListener('message', event => {
+    const callbacks = requests.splice(0);
+    for (const callback of callbacks) callback(event.data);
+});
+window.onSpotifyWebPlaybackSDKReady = async () => {
+    player = new Spotify.Player({
+        name: 'hush',
+        volume: __LEVEL__ / 100,
+        getOAuthToken(callback) {
+            requests.push(callback);
+            if (requests.length === 1) send('authorize');
+        }
+    });
+    for (const type of ['initialization_error','authentication_error','account_error','playback_error']) {
+        player.addListener(type, () => send(type));
+    }
+    let paused, current;
+    player.addListener('player_state_changed', state => {
+        const next = state?.track_window?.current_track?.uri;
+        if (next && current !== next) {
+            if (current) send('track');
+            current = next;
+        }
+        if (state && state.paused !== paused) {
+            paused=state.paused;
+            send(paused ? 'paused' : 'playing');
+        }
+    });
+    player.addListener('ready', state => send('ready:' + state.device_id));
+    player.addListener('not_ready', () => send('offline'));
+    player.addListener('autoplay_failed', () => send('autoplay_failed'));
+    try {
+        if (!await player.connect()) send('offline');
+    } catch { send('offline'); }
+};
+window.addEventListener('pagehide', () => { if (player) player.disconnect(); });
+</script>
+<script src="https://sdk.scdn.co/spotify-player.js" onerror="send('sdk_error')"></script>
